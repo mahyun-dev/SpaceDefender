@@ -1,0 +1,793 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background: linear-gradient(to bottom, #000000, #0a0a2e, #16213e);
+    font-family: 'Arial', sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    touch-action: none;
+}
+
+#gameContainer {
+    position: relative;
+    width: 800px;
+    height: 600px;
+    max-width: 100vw;
+    max-height: 100vh;
+}
+
+canvas {
+    border: 3px solid #00ffff;
+    border-radius: 10px;
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+    display: block;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    touch-action: none;
+}
+
+#particles {
+    background: #000428;
+    z-index: 1;
+}
+
+#gameCanvas {
+    background: transparent;
+    z-index: 2;
+}
+
+#gameInfo {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: #00ffff;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0 0 10px #00ffff;
+    z-index: 10;
+    pointer-events: none;
+}
+
+#gameInfo div {
+    margin-bottom: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 5px 15px;
+    border-radius: 5px;
+    display: inline-block;
+    min-width: 150px;
+}
+
+.upgrade-info {
+    background: rgba(255, 215, 0, 0.3) !important;
+    border: 2px solid #ffd700;
+}
+
+/* 샵 버튼 */
+.shop-btn {
+    position: absolute;
+    top: 20px;
+    right: 140px;
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 215, 0, 0.3);
+    border: 2px solid #ffd700;
+    border-radius: 10px;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    z-index: 10;
+}
+
+.shop-btn:hover {
+    background: rgba(255, 215, 0, 0.5);
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+}
+
+/* 업그레이드 샵 화면 */
+#shopScreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.95);
+    padding: 30px;
+    border-radius: 20px;
+    border: 3px solid #ffd700;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
+    z-index: 150;
+    max-width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+#shopScreen h1 {
+    color: #ffd700;
+    font-size: 36px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 20px #ffd700;
+}
+
+.shop-coins {
+    color: #ffd700;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.shop-section {
+    margin: 25px 0;
+}
+
+.shop-section h2 {
+    color: #00ffff;
+    font-size: 24px;
+    margin-bottom: 15px;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+.shop-items {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.shop-item {
+    background: rgba(0, 255, 255, 0.1);
+    border: 2px solid #00ffff;
+    border-radius: 15px;
+    padding: 20px;
+    width: 180px;
+    transition: all 0.3s;
+}
+
+.shop-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 255, 255, 0.4);
+    border-color: #ffd700;
+}
+
+.item-icon {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+.shop-item h3 {
+    color: #fff;
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+.shop-item p {
+    color: #aaa;
+    font-size: 14px;
+    margin: 10px 0;
+    min-height: 40px;
+}
+
+.buy-btn {
+    background: linear-gradient(135deg, #ffd700, #ffaa00);
+    border: none;
+    color: #000;
+    padding: 10px 20px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.buy-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5);
+}
+
+.buy-btn:disabled {
+    background: #666;
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.buy-btn .level {
+    display: block;
+    font-size: 12px;
+    color: #333;
+    margin-top: 5px;
+}
+
+.buy-btn.owned {
+    background: linear-gradient(135deg, #00ff00, #00aa00);
+}
+
+.close-shop-btn {
+    margin-top: 20px;
+    background: linear-gradient(135deg, #666, #444);
+    padding: 12px 40px;
+}
+
+/* 게임 컨트롤 버튼 */
+#gameControls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 10;
+    display: flex;
+    gap: 10px;
+}
+
+.control-btn {
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #00ffff;
+    border-radius: 10px;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+.control-btn:hover {
+    background: rgba(0, 255, 255, 0.2);
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+}
+
+.control-btn:active {
+    transform: scale(0.95);
+}
+
+.control-btn.muted {
+    opacity: 0.5;
+    border-color: #666;
+}
+
+/* 일시정지 화면 */
+#pauseScreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.95);
+    padding: 40px;
+    border-radius: 20px;
+    border: 3px solid #00ffff;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(0, 255, 255, 0.8);
+    z-index: 100;
+    min-width: 300px;
+}
+
+#pauseScreen h1 {
+    color: #00ffff;
+    font-size: 48px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px #00ffff;
+}
+
+#pauseScreen p {
+    color: #ffffff;
+    font-size: 20px;
+    margin: 15px 0 30px 0;
+}
+
+#pauseScreen button {
+    margin: 10px;
+}
+
+.secondary-btn {
+    background: linear-gradient(135deg, #666, #444) !important;
+    border: 2px solid #888 !important;
+    box-shadow: 0 5px 20px rgba(136, 136, 136, 0.3) !important;
+}
+
+.secondary-btn:hover {
+    box-shadow: 0 8px 30px rgba(136, 136, 136, 0.5) !important;
+}
+
+#gameOver,
+#startScreen {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    padding: 40px;
+    border-radius: 20px;
+    border: 3px solid #00ffff;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(0, 255, 255, 0.8);
+    z-index: 100;
+}
+
+#gameOver h1,
+#startScreen h1 {
+    color: #ff0055;
+    font-size: 48px;
+    margin-bottom: 20px;
+    text-shadow: 0 0 20px #ff0055;
+}
+
+#startScreen h1 {
+    color: #00ffff;
+    text-shadow: 0 0 20px #00ffff;
+}
+
+#gameOver p,
+#startScreen p {
+    color: #ffffff;
+    font-size: 24px;
+    margin: 15px 0;
+}
+
+/* 난이도 선택 */
+#difficultySelector {
+    margin: 25px 0;
+    padding: 20px;
+    background: rgba(0, 255, 255, 0.1);
+    border-radius: 15px;
+    border: 2px solid rgba(0, 255, 255, 0.3);
+}
+
+.difficulty-label {
+    color: #00ffff;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+.difficulty-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.difficulty-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #666;
+    color: #fff;
+    padding: 12px 25px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    min-width: 120px;
+}
+
+.difficulty-btn:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #00ffff;
+}
+
+.difficulty-btn.active {
+    background: linear-gradient(135deg, #00ffff, #0088ff);
+    border-color: #00ffff;
+    color: #000;
+    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.5);
+}
+
+.difficulty-btn:active {
+    transform: scale(0.95);
+}
+
+button {
+    background: linear-gradient(135deg, #00ffff, #0088ff);
+    border: none;
+    color: #000;
+    padding: 15px 40px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s;
+    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.5);
+}
+
+button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 30px rgba(0, 255, 255, 0.8);
+}
+
+button:active {
+    transform: scale(0.95);
+}
+
+.controls {
+    color: #ffaa00;
+    font-size: 16px;
+    margin-top: 15px;
+}
+
+.hidden {
+    display: none;
+}
+
+.pc-only {
+    display: block;
+}
+
+.mobile-only {
+    display: none;
+}
+
+/* 모바일 터치 컨트롤 */
+#mobileControls {
+    position: absolute;
+    bottom: 20px;
+    width: 100%;
+    z-index: 50;
+    pointer-events: none;
+}
+
+#joystick {
+    position: absolute;
+    left: 30px;
+    bottom: 0;
+    width: 120px;
+    height: 120px;
+    background: rgba(0, 255, 255, 0.2);
+    border: 3px solid rgba(0, 255, 255, 0.5);
+    border-radius: 50%;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#joystickInner {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: rgba(0, 255, 255, 0.7);
+    border: 2px solid #00ffff;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+    pointer-events: none;
+}
+
+#shootButton {
+    position: absolute;
+    right: 30px;
+    bottom: 0;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #ff0055, #ff6600);
+    border: 3px solid #ff0055;
+    border-radius: 50%;
+    font-size: 40px;
+    box-shadow: 0 5px 20px rgba(255, 0, 85, 0.5);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: pointer;
+}
+
+#shootButton:active {
+    transform: scale(0.9);
+    box-shadow: 0 3px 15px rgba(255, 0, 85, 0.8);
+}
+
+/* 태블릿 및 모바일 반응형 */
+@media screen and (max-width: 1024px) {
+    #gameContainer {
+        width: 90vw;
+        height: calc(90vw * 0.75);
+    }
+    
+    #gameInfo {
+        font-size: 16px;
+    }
+    
+    #gameInfo div {
+        padding: 3px 10px;
+        min-width: 120px;
+    }
+    
+    .shop-btn {
+        right: 120px;
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+    }
+    
+    #shopScreen {
+        padding: 20px;
+        max-height: 80vh;
+    }
+    
+    #shopScreen h1 {
+        font-size: 28px;
+    }
+    
+    .shop-items {
+        gap: 15px;
+    }
+    
+    .shop-item {
+        width: 160px;
+        padding: 15px;
+    }
+    
+    #gameControls {
+        top: 10px;
+        right: 10px;
+        gap: 8px;
+    }
+    
+    .control-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 20px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    body {
+        align-items: flex-start;
+        padding-top: 10px;
+    }
+    
+    #gameContainer {
+        width: 100vw;
+        height: calc(100vw * 0.75);
+        max-height: calc(100vh - 20px);
+    }
+    
+    canvas {
+        border-width: 2px;
+        border-radius: 5px;
+    }
+    
+    #gameInfo {
+        top: 10px;
+        left: 10px;
+        font-size: 14px;
+    }
+    
+    #gameInfo div {
+        padding: 3px 8px;
+        min-width: 100px;
+        margin-bottom: 5px;
+    }
+    
+    .shop-btn {
+        right: 100px;
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    #shopScreen {
+        padding: 15px;
+        max-height: 75vh;
+    }
+    
+    #shopScreen h1 {
+        font-size: 24px;
+    }
+    
+    .shop-section h2 {
+        font-size: 20px;
+    }
+    
+    .shop-items {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .shop-item {
+        width: 90%;
+        max-width: 300px;
+    }
+    
+    #gameControls {
+        top: 10px;
+        right: 10px;
+        gap: 5px;
+    }
+    
+    .control-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+    
+    #pauseScreen {
+        padding: 25px;
+        min-width: 250px;
+    }
+    
+    #pauseScreen h1 {
+        font-size: 36px;
+    }
+    
+    #pauseScreen p {
+        font-size: 16px;
+    }
+    
+    #gameOver,
+    #startScreen {
+        padding: 20px;
+        border-width: 2px;
+        border-radius: 15px;
+        max-width: 90%;
+    }
+    
+    #gameOver h1,
+    #startScreen h1 {
+        font-size: 32px;
+        margin-bottom: 15px;
+    }
+    
+    #gameOver p,
+    #startScreen p {
+        font-size: 18px;
+        margin: 10px 0;
+    }
+    
+    button {
+        padding: 12px 30px;
+        font-size: 18px;
+    }
+    
+    .difficulty-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .difficulty-btn {
+        min-width: 100%;
+        font-size: 16px;
+        padding: 10px 20px;
+    }
+    
+    .difficulty-label {
+        font-size: 16px;
+    }
+    
+    .pc-only {
+        display: none;
+    }
+    
+    .mobile-only {
+        display: block;
+    }
+    
+    #mobileControls {
+        display: block !important;
+    }
+    
+    #joystick {
+        width: 100px;
+        height: 100px;
+        left: 20px;
+        bottom: 10px;
+    }
+    
+    #joystickInner {
+        width: 40px;
+        height: 40px;
+    }
+    
+    #shootButton {
+        width: 80px;
+        height: 80px;
+        right: 20px;
+        bottom: 10px;
+        font-size: 32px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    #gameContainer {
+        height: calc(100vw * 1);
+    }
+    
+    #gameInfo {
+        font-size: 12px;
+    }
+    
+    #gameInfo div {
+        padding: 2px 6px;
+        min-width: 80px;
+        margin-bottom: 3px;
+    }
+    
+    #gameOver h1,
+    #startScreen h1 {
+        font-size: 24px;
+    }
+    
+    #gameOver p,
+    #startScreen p {
+        font-size: 14px;
+    }
+    
+    .controls {
+        font-size: 12px;
+    }
+    
+    button {
+        padding: 10px 25px;
+        font-size: 16px;
+    }
+    
+    #joystick {
+        width: 80px;
+        height: 80px;
+        left: 15px;
+        bottom: 10px;
+    }
+    
+    #joystickInner {
+        width: 35px;
+        height: 35px;
+    }
+    
+    #shootButton {
+        width: 70px;
+        height: 70px;
+        right: 15px;
+        bottom: 10px;
+        font-size: 28px;
+    }
+}
+
+/* 가로 모드 최적화 */
+@media screen and (max-height: 600px) and (orientation: landscape) {
+    body {
+        padding-top: 5px;
+    }
+    
+    #gameContainer {
+        height: 95vh;
+        width: calc(95vh * 1.33);
+    }
+    
+    #gameInfo {
+        top: 5px;
+        left: 5px;
+        font-size: 12px;
+    }
+    
+    #gameInfo div {
+        margin-bottom: 3px;
+    }
+    
+    #mobileControls {
+        bottom: 10px;
+    }
+    
+    #joystick,
+    #shootButton {
+        bottom: 5px;
+    }
+}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="우주 디펜더 - 적들의 침략으로부터 우주를 지키는 재미있는 2D 슈팅 게임입니다.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>우주 디펜더 - Space Defender</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="particles"></canvas>
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="gameInfo">
+            <div>점수: <span id="score">0</span></div>
+            <div>레벨: <span id="level">1</span></div>
+            <div>체력: <span id="lives">❤❤❤</span></div>
+            <div>무기: <span id="weaponType">기본</span></div>
+            <div class="upgrade-info hidden">💰 <span id="coins">0</span></div>
+        </div>
+
+        <!-- 업그레이드 샵 버튼 -->
+        <button id="shopButton" class="shop-btn hidden" onclick="toggleShop()" title="업그레이드 샵 (U)">🛒</button>
+
+        <!-- 업그레이드 샵 화면 -->
+        <div id="shopScreen" class="hidden">
+            <h1>🛒 업그레이드 샵</h1>
+            <p class="shop-coins">보유 코인: <span id="shopCoins">0</span> 💰</p>
+            
+            <div class="shop-section">
+                <h2>🔫 무기 업그레이드</h2>
+                <div class="shop-items">
+                    <div class="shop-item">
+                        <div class="item-icon">💥</div>
+                        <h3>더블샷</h3>
+                        <p>2발을 동시에 발사</p>
+                        <button onclick="buyWeapon('double')" class="buy-btn">
+                            <span class="price">500💰</span>
+                        </button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="item-icon">⚡</div>
+                        <h3>레이저</h3>
+                        <p>관통형 레이저 공격</p>
+                        <button onclick="buyWeapon('laser')" class="buy-btn">
+                            <span class="price">800💰</span>
+                        </button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="item-icon">🌟</div>
+                        <h3>트리플샷</h3>
+                        <p>3발을 부채꼴로 발사</p>
+                        <button onclick="buyWeapon('triple')" class="buy-btn">
+                            <span class="price">1000💰</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="shop-section">
+                <h2>⚡ 능력 업그레이드</h2>
+                <div class="shop-items">
+                    <div class="shop-item">
+                        <div class="item-icon">🚀</div>
+                        <h3>속도 증가</h3>
+                        <p>이동 속도 +20%</p>
+                        <button onclick="buyUpgrade('speed')" class="buy-btn" id="speedUpgrade">
+                            <span class="price">300💰</span>
+                            <span class="level">Lv.<span id="speedLevel">0</span></span>
+                        </button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="item-icon">⚡</div>
+                        <h3>연사력 증가</h3>
+                        <p>발사 속도 +25%</p>
+                        <button onclick="buyUpgrade('firerate')" class="buy-btn" id="firerateUpgrade">
+                            <span class="price">400💰</span>
+                            <span class="level">Lv.<span id="firerateLevel">0</span></span>
+                        </button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="item-icon">💪</div>
+                        <h3>데미지 증가</h3>
+                        <p>공격력 +30%</p>
+                        <button onclick="buyUpgrade('damage')" class="buy-btn" id="damageUpgrade">
+                            <span class="price">500💰</span>
+                            <span class="level">Lv.<span id="damageLevel">0</span></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="toggleShop()" class="close-shop-btn">닫기</button>
+        </div>
+
+        <!-- 게임 컨트롤 버튼 -->
+        <div id="gameControls">
+            <button id="pauseButton" class="control-btn hidden" onclick="togglePause()" title="일시정지 (P)">⏸️</button>
+            <button id="soundButton" class="control-btn" onclick="toggleSound()" title="사운드 On/Off (M)">🔊</button>
+        </div>
+
+        <!-- 일시정지 화면 -->
+        <div id="pauseScreen" class="hidden">
+            <h1>⏸️ 일시정지</h1>
+            <p>게임이 일시정지되었습니다</p>
+            <button onclick="togglePause()">계속하기</button>
+            <button onclick="quitGame()" class="secondary-btn">게임 종료</button>
+        </div>
+
+        <!-- 모바일 터치 컨트롤 -->
+        <div id="mobileControls" class="hidden">
+            <div id="joystick">
+                <div id="joystickInner"></div>
+            </div>
+            <button id="shootButton">🔥</button>
+        </div>
+
+        <div id="startScreen">
+            <h1>🚀 우주 디펜더 🚀</h1>
+            <p>적들의 침략으로부터 우주를 지켜라!</p>
+            <p class="controls pc-only">조작법: 화살표 키 (이동) | 스페이스바 (발사)</p>
+            <p class="controls mobile-only">조작법: 조이스틱 (이동) | 발사 버튼 (공격)</p>
+            
+            <!-- 난이도 선택 -->
+            <div id="difficultySelector">
+                <p class="difficulty-label">난이도 선택:</p>
+                <div class="difficulty-buttons">
+                    <button onclick="setDifficulty('easy')" class="difficulty-btn" id="easyBtn">
+                        😊 쉬움
+                    </button>
+                    <button onclick="setDifficulty('normal')" class="difficulty-btn active" id="normalBtn">
+                        😐 보통
+                    </button>
+                    <button onclick="setDifficulty('hard')" class="difficulty-btn" id="hardBtn">
+                        😤 어려움
+                    </button>
+                </div>
+            </div>
+            
+            <button onclick="startGame()">게임 시작</button>
+        </div>
+
+        <div id="gameOver" class="hidden">
+            <h1>게임 오버!</h1>
+            <p>최종 점수: <span id="finalScore">0</span></p>
+            <p>최고 점수: <span id="highScore">0</span></p>
+            <button onclick="restartGame()">다시 시작</button>
+        </div>
+    </div>
+    <script src="game.js"></script>
+</body>
+</html>
