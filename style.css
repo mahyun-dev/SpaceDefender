@@ -313,50 +313,77 @@ canvas {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background: rgba(0, 0, 0, 0.9);
-    padding: 40px;
-    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(0, 4, 40, 0.98), rgba(0, 20, 60, 0.98));
+    padding: 50px 60px;
+    border-radius: 30px;
     border: 3px solid #00ffff;
     text-align: center;
-    box-shadow: 0 0 50px rgba(0, 255, 255, 0.8);
+    box-shadow: 0 0 80px rgba(0, 255, 255, 0.6), inset 0 0 80px rgba(0, 255, 255, 0.1);
     z-index: 100;
+    backdrop-filter: blur(10px);
+    min-width: 450px;
 }
 
 #gameOver h1,
 #startScreen h1 {
     color: #ff0055;
-    font-size: 48px;
-    margin-bottom: 20px;
-    text-shadow: 0 0 20px #ff0055;
+    font-size: 56px;
+    margin-bottom: 25px;
+    text-shadow: 0 0 30px #ff0055, 0 0 60px #ff0055;
+    animation: titlePulse 2s ease-in-out infinite;
+    font-weight: 900;
+    letter-spacing: 3px;
 }
 
 #startScreen h1 {
     color: #00ffff;
-    text-shadow: 0 0 20px #00ffff;
+    text-shadow: 0 0 30px #00ffff, 0 0 60px #00ffff, 0 0 90px #00ffff;
+    background: linear-gradient(45deg, #00ffff, #00aaff, #0088ff, #00ffff);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: titleGradient 3s ease infinite, titlePulse 2s ease-in-out infinite;
+}
+
+@keyframes titleGradient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+@keyframes titlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
 }
 
 #gameOver p,
 #startScreen p {
     color: #ffffff;
-    font-size: 24px;
+    font-size: 20px;
     margin: 15px 0;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    font-weight: 500;
+    line-height: 1.6;
 }
 
 /* 난이도 선택 */
 #difficultySelector {
-    margin: 25px 0;
-    padding: 20px;
-    background: rgba(0, 255, 255, 0.1);
-    border-radius: 15px;
-    border: 2px solid rgba(0, 255, 255, 0.3);
+    margin: 30px 0;
+    padding: 25px;
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.15), rgba(0, 136, 255, 0.15));
+    border-radius: 20px;
+    border: 2px solid rgba(0, 255, 255, 0.5);
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.2), inset 0 0 30px rgba(0, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
 }
 
 .difficulty-label {
     color: #00ffff;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: bold;
-    margin-bottom: 15px;
-    text-shadow: 0 0 10px #00ffff;
+    margin-bottom: 18px;
+    text-shadow: 0 0 15px #00ffff, 0 0 30px #00ffff;
+    letter-spacing: 1px;
 }
 
 .difficulty-buttons {
@@ -367,63 +394,121 @@ canvas {
 }
 
 .difficulty-btn {
-    background: rgba(255, 255, 255, 0.1);
-    border: 2px solid #666;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+    border: 2px solid rgba(0, 255, 255, 0.3);
     color: #fff;
-    padding: 12px 25px;
+    padding: 14px 28px;
     font-size: 18px;
     font-weight: bold;
-    border-radius: 10px;
+    border-radius: 12px;
     cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
-    min-width: 120px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    min-width: 130px;
+    position: relative;
+    overflow: hidden;
+}
+
+.difficulty-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(0, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
 }
 
 .difficulty-btn:hover {
-    transform: scale(1.05);
-    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-3px) scale(1.05);
+    background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(0, 136, 255, 0.2));
     border-color: #00ffff;
+    box-shadow: 0 8px 25px rgba(0, 255, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.difficulty-btn:hover::before {
+    width: 300px;
+    height: 300px;
 }
 
 .difficulty-btn.active {
     background: linear-gradient(135deg, #00ffff, #0088ff);
     border-color: #00ffff;
     color: #000;
-    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.5);
+    box-shadow: 0 6px 30px rgba(0, 255, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+    animation: btnGlow 2s ease-in-out infinite;
+}
+
+@keyframes btnGlow {
+    0%, 100% { box-shadow: 0 6px 30px rgba(0, 255, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+    50% { box-shadow: 0 6px 40px rgba(0, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
 }
 
 .difficulty-btn:active {
-    transform: scale(0.95);
+    transform: translateY(0) scale(0.98);
 }
 
 button {
-    background: linear-gradient(135deg, #00ffff, #0088ff);
+    background: linear-gradient(135deg, #00ffff, #0088ff, #00ffff);
+    background-size: 200% 200%;
     border: none;
     color: #000;
-    padding: 15px 40px;
-    font-size: 20px;
-    font-weight: bold;
-    border-radius: 10px;
+    padding: 16px 45px;
+    font-size: 22px;
+    font-weight: 900;
+    border-radius: 15px;
     cursor: pointer;
-    margin-top: 20px;
-    transition: all 0.3s;
-    box-shadow: 0 5px 20px rgba(0, 255, 255, 0.5);
+    margin-top: 25px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 6px 25px rgba(0, 255, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 1px;
+    animation: buttonGradient 3s ease infinite;
+}
+
+@keyframes buttonGradient {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+button::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transform: rotate(45deg);
+    animation: buttonShine 3s infinite;
+}
+
+@keyframes buttonShine {
+    0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
 }
 
 button:hover {
-    transform: scale(1.1);
-    box-shadow: 0 8px 30px rgba(0, 255, 255, 0.8);
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 10px 40px rgba(0, 255, 255, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 button:active {
-    transform: scale(0.95);
+    transform: translateY(-1px) scale(1.02);
 }
 
 .controls {
-    color: #ffaa00;
-    font-size: 16px;
-    margin-top: 15px;
+    color: #ffd700;
+    font-size: 17px;
+    margin-top: 20px;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    font-weight: 600;
+    letter-spacing: 0.5px;
 }
 
 .hidden {
